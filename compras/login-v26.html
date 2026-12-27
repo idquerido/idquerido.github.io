@@ -12,7 +12,7 @@
 body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px}main{width:min(100%,400px);padding:24px;border:1px solid #d5dfdc;border-radius:17px;background:white;text-align:center}
 main img{width:100px;height:100px;border-radius:22px;display:block;margin:0 auto 13px}h1{font-size:23px;margin:0}h1 span{color:#358888}p{font-size:14px;color:#62716e;line-height:1.5}
 #googleButton{display:flex;justify-content:center;margin:20px auto 12px;min-height:44px}.secondary{display:block;margin:12px auto 0;border:1px solid #cbdcd8;border-radius:8px;padding:12px;text-decoration:none;color:#287c77;background:white;font-weight:700;font-size:14px;cursor:pointer}
-#frameHelp{position:fixed;z-index:20;top:8px;left:8px;right:8px;max-width:430px;margin:auto;padding:15px;background:white;border:1px solid #cdd8d4;border-radius:12px;box-shadow:0 4px 18px #0002;text-align:center;font-size:14px}
+#frameHelp{position:fixed;z-index:20;top:50%;left:16px;right:16px;max-width:360px;margin:auto;transform:translateY(-50%);padding:14px;text-align:center;font-size:14px;pointer-events:none}#frameHelp.is-delayed{background:white;border:1px solid #cdd8d4;border-radius:12px;box-shadow:0 4px 18px #0002;pointer-events:auto}#frameSpinner{display:block;width:26px;height:26px;margin:0 auto 10px;border:2px solid #dce9e6;border-top-color:#358888;border-radius:50%;animation:qcSpin .8s linear infinite}#frameMessage{margin:0}@keyframes qcSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#frameSpinner{animation:none}}
 [hidden]{display:none!important}body.app-open{display:block;padding:0;overflow:hidden;height:100vh;height:100dvh}#appFrame{position:fixed;inset:0;border:0;width:100%;height:100%;background:#f7f9f8}
 </style></head>
 <body><main id="loginPanel"><img src="./icons/querido-compras-180.png" alt="Querido Compras"><h1>Querido <span>Compras</span></h1>
@@ -20,7 +20,7 @@ main img{width:100px;height:100px;border-radius:22px;display:block;margin:0 auto
 <p id="authStatus" role="status" aria-live="polite">Preparando identificação Google...</p><button id="retry" type="button" class="secondary" hidden>Tentar novamente</button>
 <button id="emailAccess" class="secondary" type="button">Entrar por código de e-mail</button><p>Somente os usuários cadastrados podem acessar o aplicativo.</p></main>
 <iframe id="appFrame" name="qcAppFrame" title="Querido Compras" hidden></iframe>
-<div id="frameHelp" role="status" hidden><p id="frameMessage">Conectando ao Querido Compras…</p><button id="manualContinue" class="secondary" type="button" hidden>Continuar para o aplicativo</button><button id="back" type="button" class="secondary">Voltar à entrada</button></div>
+<div id="frameHelp" hidden><span id="frameSpinner" aria-hidden="true"></span><p id="frameMessage" role="status" aria-live="polite">Carregando…</p><button id="manualContinue" class="secondary" type="button" hidden>Continuar para o aplicativo</button><button id="back" type="button" class="secondary" hidden>Voltar à entrada</button></div>
 <form id="googleForm" target="qcAppFrame" method="post" action="https://script.google.com/macros/s/AKfycbxy6Rvs_FUhrR8HgjYwe47HJs1NCEBX1Nuy_UBZ4PKca1y8WcytdoiJX3RVgACJxSgg9g/exec" hidden>
 <input type="hidden" name="qc_google_acao" value="entrar_google"><input type="hidden" name="qc_google_credencial" id="credential"><input type="hidden" name="qc_google_nonce" id="nonce"><input type="hidden" name="qc_bridge" id="bridge"></form>
 <script>
@@ -38,7 +38,8 @@ function clear(){try{localStorage.removeItem(STORAGE)}catch(e){}}
 function fail(text){message.textContent=text;$('retry').hidden=false}
 function reset(){clear();window.location.replace('./login-v26.html?entrar=1')}
 function containsFrame(w){try{for(let i=0;i<8&&w;i++){if(w===frame.contentWindow)return true;const p=w.parent;if(p===w)break;w=p}}catch(e){}return false}
-function showFrame(){bridge=newId();source=null;sourceOrigin='';opened=true;$('bridge').value=bridge;panel.hidden=true;frame.hidden=false;document.body.classList.add('app-open');help.hidden=false;$('frameMessage').textContent='Conectando ao Querido Compras…';$('manualContinue').hidden=true;clearTimeout(timer);timer=setTimeout(()=>{if(opened&&!source){$('frameMessage').textContent='O aplicativo está demorando a abrir. Você pode continuar ou voltar à entrada.';$('manualContinue').hidden=!$('credential').value}},10000);try{google.accounts.id.cancel()}catch(e){}}
+function showRecovery(text){help.hidden=false;help.classList.add('is-delayed');$('frameSpinner').hidden=true;$('frameMessage').textContent=text;$('back').hidden=false;$('manualContinue').hidden=!$('credential').value}
+function showFrame(){bridge=newId();source=null;sourceOrigin='';opened=true;$('bridge').value=bridge;panel.hidden=true;frame.hidden=false;document.body.classList.add('app-open');help.hidden=false;help.classList.remove('is-delayed');$('frameSpinner').hidden=false;$('frameMessage').textContent='Carregando…';$('manualContinue').hidden=true;$('back').hidden=true;clearTimeout(timer);timer=setTimeout(()=>{if(opened&&!source)showRecovery($('credential').value?'O aplicativo está demorando a abrir. Você pode continuar ou voltar à entrada.':'O aplicativo está demorando a abrir. Aguarde ou volte à entrada.')},10000);try{google.accounts.id.cancel()}catch(e){}}
 window.addEventListener('message',event=>{
  const m=event.data;if(!opened||!m||m.app!==PROTOCOL||m.bridge!==bridge||!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(event.origin)||!containsFrame(event.source))return;
  if(source&&(source!==event.source||sourceOrigin!==event.origin))return;
@@ -53,12 +54,12 @@ window.addEventListener('message',event=>{
 });
 $('retry').onclick=()=>location.reload();$('back').onclick=reset;
 $('emailAccess').onclick=()=>{showFrame();frame.src=APP+'?qc_bridge='+bridge+'&qc_email=1'};
-$('manualContinue').onclick=()=>{if(!$('credential').value)return;showFrame();try{form.requestSubmit?form.requestSubmit():form.submit()}catch(e){$('frameMessage').textContent='Não foi possível abrir. Volte à entrada.'}};
+$('manualContinue').onclick=()=>{if(!$('credential').value)return;showFrame();try{form.requestSubmit?form.requestSubmit():form.submit()}catch(e){showRecovery('Não foi possível abrir. Tente novamente ou volte à entrada.')}};
 function credential(c){
  if(sent)return;
  const id=c?.credential;if(typeof id!=='string'||id.length>12000||!/^[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+$/.test(id)){fail('Não foi possível identificar a conta.');return}
  sent=true;$('credential').value=id;showFrame();
- try{form.submit()}catch(e){help.hidden=false;$('manualContinue').hidden=false;$('frameMessage').textContent='Toque em Continuar para abrir o aplicativo.'}
+ try{form.submit()}catch(e){showRecovery('Toque em Continuar para abrir o aplicativo.')}
 }
 function start(){
  try{nonce='QC25-'+newId();$('nonce').value=nonce;google.accounts.id.initialize({client_id:CLIENT_ID,callback:credential,nonce,auto_select:false,ux_mode:'popup',use_fedcm_for_prompt:true,itp_support:true,context:'signin'});
