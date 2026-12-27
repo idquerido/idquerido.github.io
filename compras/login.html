@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#358888"><meta name="referrer" content="no-referrer">
+<title>Entrar — Querido Compras</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/querido-compras-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/querido-compras-180.png">
+<link rel="manifest" href="./manifest.webmanifest?v=20261226v1">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f7f9f8;color:#23383b}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px}main{width:min(100%,400px);padding:24px;border:1px solid #d5dfdc;border-radius:17px;background:white;text-align:center}
+main img{width:100px;height:100px;border-radius:22px;display:block;margin:0 auto 13px}h1{font-size:23px;margin:0}h1 span{color:#358888}p{font-size:14px;color:#62716e;line-height:1.5}
+#googleButton{display:flex;justify-content:center;margin:20px auto 12px;min-height:44px}.secondary{display:block;margin:12px auto 0;border:1px solid #cbdcd8;border-radius:8px;padding:12px;text-decoration:none;color:#287c77;background:white;font-weight:700;font-size:14px;cursor:pointer}
+#frameHelp{position:fixed;z-index:20;top:8px;left:8px;right:8px;max-width:430px;margin:auto;padding:15px;background:white;border:1px solid #cdd8d4;border-radius:12px;box-shadow:0 4px 18px #0002;text-align:center;font-size:14px}
+[hidden]{display:none!important}body.app-open{display:block;padding:0;overflow:hidden;height:100vh;height:100dvh}#appFrame{position:fixed;inset:0;border:0;width:100%;height:100%;background:#f7f9f8}
+</style></head>
+<body><main id="loginPanel"><img src="./icons/querido-compras-180.png" alt="Querido Compras"><h1>Querido <span>Compras</span></h1>
+<p>Entre com a conta Google cadastrada.</p><div id="googleButton"></div>
+<p id="authStatus" role="status" aria-live="polite">Preparando identificação Google...</p><button id="retry" type="button" class="secondary" hidden>Tentar novamente</button>
+<p>Somente os usuários cadastrados podem acessar o aplicativo.</p></main>
+<iframe id="appFrame" name="qcAppFrame" title="Querido Compras" hidden></iframe>
+<div id="frameHelp" hidden>Não foi possível abrir o aplicativo. Confira a conexão e tente novamente.<button id="back" type="button" class="secondary">Voltar à entrada</button></div>
+<form id="googleForm" target="qcAppFrame" method="post" action="https://script.google.com/macros/s/AKfycbxy6Rvs_FUhrR8HgjYwe47HJs1NCEBX1Nuy_UBZ4PKca1y8WcytdoiJX3RVgACJxSgg9g/exec" hidden>
+<input type="hidden" name="qc_google_acao" value="entrar_google"><input type="hidden" name="qc_google_credencial" id="credential"><input type="hidden" name="qc_google_nonce" id="nonce"><input type="hidden" name="qc_bridge" id="bridge"></form>
+<script>
+(function(){'use strict';
+// Gateway dedicated to Compras; the GIS Web OAuth client uses the existing verified Pages origin.
+const CLIENT_ID='406584542773-g3c4kcl0avl04089qk62e37qtjffi2j5.apps.googleusercontent.com';
+const APP='https://script.google.com/macros/s/AKfycbxy6Rvs_FUhrR8HgjYwe47HJs1NCEBX1Nuy_UBZ4PKca1y8WcytdoiJX3RVgACJxSgg9g/exec';
+const STORAGE='QC_COMPRAS_SESSION_V25',PROTOCOL='QUERIDO_COMPRAS_SESSION_V25', $=id=>document.getElementById(id);
+const frame=$('appFrame'),panel=$('loginPanel'),form=$('googleForm'),message=$('authStatus'),help=$('frameHelp');
+let nonce='',bridge='',opened=false,source=null,sourceOrigin='',sent=false,timer=0;
+const validToken=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+function newId(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')}
+function session(){try{const v=localStorage.getItem(STORAGE);return validToken(v)?v:''}catch(e){return ''}}
+function clear(){try{localStorage.removeItem(STORAGE)}catch(e){}}
+function fail(text){message.textContent=text;$('retry').hidden=false}
+function reset(){clear();window.location.replace('./login.html?entrar=1')}
+function containsFrame(w){try{for(let i=0;i<8&&w;i++){if(w===frame.contentWindow)return true;const p=w.parent;if(p===w)break;w=p}}catch(e){}return false}
+function showFrame(){bridge=newId();source=null;sourceOrigin='';opened=true;$('bridge').value=bridge;panel.hidden=true;frame.hidden=false;document.body.classList.add('app-open');help.hidden=true;clearTimeout(timer);timer=setTimeout(()=>{if(opened&&!source)help.hidden=false},18000);try{google.accounts.id.cancel()}catch(e){}}
+window.addEventListener('message',event=>{
+ const m=event.data;if(!opened||!m||m.app!==PROTOCOL||m.bridge!==bridge||!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(event.origin)||!containsFrame(event.source))return;
+ if(source&&(source!==event.source||sourceOrigin!==event.origin))return;
+ if(!['restore','save','clear','needLogin'].includes(m.action)||typeof m.request!=='string')return;
+ source=event.source;sourceOrigin=event.origin;clearTimeout(timer);help.hidden=true;
+ if(m.action==='needLogin'){reset();return}
+ const reply={app:PROTOCOL,bridge,request:m.request};
+ if(m.action==='restore')reply.token=session();
+ if(m.action==='save'){if(!validToken(m.token))return;try{localStorage.setItem(STORAGE,m.token);reply.saved=true}catch(e){reply.saved=false}}
+ if(m.action==='clear'){clear();reply.cleared=true}
+ event.source.postMessage(reply,event.origin)
+});
+$('retry').onclick=()=>location.reload();$('back').onclick=reset;
+function credential(c){
+ if(sent)return;
+ const id=c?.credential;if(typeof id!=='string'||id.length>12000||!/^[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+$/.test(id)){fail('Não foi possível identificar a conta.');return}
+ sent=true;$('credential').value=id;showFrame();
+ try{form.submit();$('credential').value=''}catch(e){help.hidden=false}
+}
+function start(){
+ try{nonce='QC25-'+newId();$('nonce').value=nonce;google.accounts.id.initialize({client_id:CLIENT_ID,callback:credential,nonce,auto_select:false,ux_mode:'popup',use_fedcm_for_prompt:true,itp_support:true,context:'signin'});
+ google.accounts.id.renderButton($('googleButton'),{type:'standard',theme:'outline',size:'large',shape:'rectangular',text:'signin_with',width:Math.min(300,window.innerWidth-80)});message.textContent='Escolha sua Conta Google para entrar.';
+ }catch(e){fail('Não foi possível iniciar o Google.')}
+}
+if(new URLSearchParams(location.search).get('entrar')==='1'){clear();history.replaceState(null,'',location.pathname)}
+if(session()){showFrame();frame.src=APP+'?qc_bridge='+bridge}
+else if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true})
+})();
+</script></body></html>
