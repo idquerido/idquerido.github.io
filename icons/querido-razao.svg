@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Querido Razão — livro razão">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Livro contábil, encadernação e colunas de débito/crédito -->
+    <rect x="36" y="25" width="108" height="130" rx="12" fill="none" stroke="#176B6B" stroke-width="8"/>
+    <path d="M57 29v122" stroke="#176B6B" stroke-width="8"/>
+    <path d="M69 45h57" stroke="#176B6B" stroke-width="7"/>
+    <path d="M98 61v64" stroke="#176B6B" stroke-width="5"/>
+    <g stroke="#27B8AC" stroke-width="8">
+      <path d="M70 73h14"/><path d="M70 92h14"/><path d="M70 111h14"/>
+    </g>
+    <g stroke="#F5A623" stroke-width="8">
+      <path d="M112 73h14"/><path d="M112 92h14"/><path d="M112 111h14"/>
+    </g>
+    <path d="M69 136h57" stroke="#176B6B" stroke-width="7"/>
+    <g fill="#176B6B">
+      <circle cx="36" cy="53" r="5"/><circle cx="36" cy="90" r="5"/><circle cx="36" cy="127" r="5"/>
+    </g>
+  </g>
+</svg>
