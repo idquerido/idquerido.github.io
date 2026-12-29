@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Querido Retorno">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6F1F1"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#80D8CC"/><stop offset=".45" stop-color="#4AAEAA"/><stop offset="1" stop-color="#287C80"/>
+    </linearGradient>
+  <linearGradient id="return" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#387F82"/><stop offset="1" stop-color="#155B60"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round" transform="translate(-6.4167 -1.4167)">
+    <path d="M43 24h58l26 25v83a9 9 0 0 1-9 9H43a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9Z" fill="#ACC6C6" opacity=".32" transform="translate(3 5)"/>
+    <path d="M43 24h58l26 25v83a9 9 0 0 1-9 9H43a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9Z" fill="url(#paper)" stroke="#303F43" stroke-width="6"/>
+    <path d="M101 24v25h26" fill="#B7DEDB" stroke="#303F43" stroke-width="5"/>
+    <path d="M49 61h60" stroke="#399591" stroke-width="8"/>
+    <path d="M49 81h60M49 100h41" stroke="#90AAAC" stroke-width="7"/>
+    <path d="M49 119h25" stroke="#EBA32C" stroke-width="7"/>
+    <g transform="translate(-10 0)">
+    <circle cx="128" cy="122" r="36.5" fill="#F3F9F8" stroke="#FFFFFF" stroke-width="3"/>
+    <!-- Retroalimentação: duas setas complementares, sem elementos adicionais. -->
+    <path d="M95 115C96 97 110 84 128 84C146 84 159 96 162 111L170 106L161 127L143 112L151 111C148 102 139 96 128 96C117 96 108 104 107 115Z" fill="url(#arrow)" stroke="#F5F9F9" stroke-width="3.5"/>
+    <path d="M162 132C158 149 144 160 127 160C110 160 97 148 94 134L86 139L94 118L113 132L106 133C110 142 118 148 127 148C138 148 147 141 150 131Z" fill="url(#return)" stroke="#F5F9F9" stroke-width="3.5"/>
+    <path d="M101 107C105 96 115 90 127 90C138 90 147 95 152 104" fill="none" stroke="#B8EDE5" stroke-width="2.1" opacity=".85"/>
+    <path d="M153 137C149 147 139 154 128 154C117 154 107 148 102 140" fill="none" stroke="#7BC4C0" stroke-width="2.1" opacity=".7"/>
+    </g>
+  </g>
+</svg>
